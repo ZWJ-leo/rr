@@ -17,6 +17,7 @@
 
 ### 2: Documentation & FAQ
 
+- [Preview driver selections (read-only CLI)](docs/driver-plan.md)
 - [RRManager](https://github.com/T-REX-XP/RRManager)
 - [rr-tools](https://github.com/RROrg/rr-tools)
 - [blog](https://rrorg.cn)
@@ -31,6 +32,7 @@ If you cannot connect to the Internet, please build a pre-compiled bootloader th
   - PATs: [pats](https://github.com/RROrg/rr/raw/main/docs/pats.xlsx)
   - Addons: [addons](https://github.com/RROrg/rr/raw/main/docs/addons.xlsx)
   - Modules: [modules](https://github.com/RROrg/rr/raw/main/docs/modules.xlsx)
+  - Driver Lookup: [driver lookup](https://rrorg.github.io/rr/modules.html)
 
 - Proxmox VE One Click Install:
   ```
@@ -40,7 +42,9 @@ If you cannot connect to the Internet, please build a pre-compiled bootloader th
   --onboot <0|1>           Enable VM on boot, default 1 (enable)
   --efi <0|1>              Enable UEFI boot, default 1 (enable)
   --bltype <sata|usb|nvme> Bootloader disk type, default sata
-  --9ppath <path>          Set to /path/to/9p to mount 9p share
+  --storage <name>         Storage name for images, as local-lvm, default auto get
+  --v9ppath <path>         Set to /path/to/9p to mount virtio 9p share
+  --vfsdirid <dirid>       Set to <dirid> to mount virtio fs share
   --tag <tag>              Image tag, download latest release if not set
   --img <path>             Local image path, use local image if set
   ```

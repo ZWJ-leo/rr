@@ -21,7 +21,10 @@ function deleteConfigKey() {
 # 3 - Path of yaml config file
 function writeConfigKey() {
   local value="${2}"
-  [ "${value}" = "{}" ] && yq eval ".${1} = {}" --inplace "${3}" 2>/dev/null || yq eval ".${1} = \"${value}\"" --inplace "${3}" 2>/dev/null
+  # The value is data, not part of the expression: interpolating it lets a quote in
+  # a serial, password or webhook url break the yq expression (silently losing the
+  # write) or inject further yq operators. strenv() passes it through untouched.
+  [ "${value}" = "{}" ] && yq eval ".${1} = {}" --inplace "${3}" 2>/dev/null || VALUE="${value}" yq eval ".${1} = strenv(VALUE)" --inplace "${3}" 2>/dev/null
 }
 
 ###############################################################################
@@ -90,9 +93,20 @@ function readConfigEntriesArray() {
 }
 
 ###############################################################################
-# Check yaml config file
-# 1 - Path of yaml config file
-# Returns error information
+# Validate an edited user configuration, not an arbitrary YAML document.
+# Unknown/extension keys and legacy scalar representations remain untouched.
+# Do not emit the document or parser errors: either can contain credentials.
 function checkConfigFile() {
-  yq eval "${1}" 2>&1
+  yq eval-all -e '
+    [.] | .[0] as $raw | (
+      (length == 1) and ($raw | kind == "map") and
+      ($raw | ((keys | length) == (keys | unique | length))) and
+      ($raw | explode(.) | (
+        ([.model, .productver, .buildnum, .sn] | all_c(kind == "scalar")) and
+        ([to_entries | .[] | select(
+          .key == "cmdline" or .key == "synoinfo" or .key == "addons" or
+          .key == "modules" or .key == "network"
+        ) | .value] | all_c(kind == "map"))
+      ))
+    )' "${1}" >/dev/null 2>&1
 }
